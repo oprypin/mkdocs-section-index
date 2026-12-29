@@ -13,6 +13,11 @@ class SectionPage(Section, Page):  # type: ignore[misc]
         Section.__init__(self, title=title, children=children)
         self.is_section = self.is_page = True
 
+    @property
+    def url(self) -> str:
+        # Page.url maps "./" to "", which themes treat as a section without a link.
+        return self.file.url
+
     active = Page.active  # type: ignore[assignment]
 
     def __repr__(self):

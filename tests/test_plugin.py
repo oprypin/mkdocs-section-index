@@ -71,6 +71,24 @@ class FakeFiles:
         return []
 
 
+@pytest.mark.parametrize("directory_urls", [True, False])
+def test_root_index_as_section_page(directory_urls):
+    config = dict(
+        nav=[{"Get Started": ["index.md", "guide.md"]}],
+        use_directory_urls=directory_urls,
+    )
+    files = FakeFiles(config)
+    nav = get_navigation(files, config)
+    nav = plugin.SectionIndexPlugin().on_nav(nav, config, files)
+
+    section = nav.items[0]
+    assert isinstance(section, SectionPage)
+    assert section.url == ("./" if directory_urls else "index.html")
+    assert section.title == "Get Started"
+    assert section.children[0].parent is section
+    assert nav.homepage is section
+
+
 @pytest.mark.golden_test("navs/*.yml")
 def test_nav_repr(golden, tmpdir):
     for use_directory_urls in True, False:
